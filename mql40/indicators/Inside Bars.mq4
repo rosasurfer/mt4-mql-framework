@@ -98,6 +98,8 @@ int onInit() {
  * @return int - error status
  */
 int onTick() {
+   if (__isSuperContext) return(NO_ERROR);
+
    // reset indicator options before first usage
    if (!ValidBars) {
       SetIndicatorOptions();
@@ -276,7 +278,7 @@ bool CreateInsideBar(int timeframe, datetime openTime, double high, double low) 
    }
 
    // signal new inside bars
-   if (!__isSuperContext && Signal.onInsideBar) {
+   if (Signal.onInsideBar) {
       if (IsMyBarOpen(timeframe)) {
          return(onInsideBar(timeframe, closeTime, high, low));
       }
