@@ -1,8 +1,8 @@
 /**
  * BFX Volume
  *
- * Wrapper for the "BankersFX Core Volume" indicator which displays an oscillator promoted as real "Trading Floor Volume",
- * feeded by institutional data. In fact the indicator is calculated client-side using price only (no external data source).
+ * Wrapper for the "BankersFX Core Volume" indicator which displays an oscillator promoted falsely as "real trading floor
+ * volume". In fact the indicator is calculated client-side using price only.
  *
  * Indicator buffers for iCustom():
  *  • MODE_MAIN:   indicator values
@@ -147,8 +147,9 @@ int onInit() {
  * @return int - error status
  */
 int onTick() {
-   // wait for account number initialization (required for BFX license validation)
-   if (!AccountNumber()) return(logInfo("onInit(1)  waiting for account number initialization", SetLastError(ERS_TERMINAL_NOT_YET_READY)));
+   // wait for the account number (required by BFX license validation)
+   if (!IsConnected())   return(logInfo("onTick(1)  waiting for trade server connection", SetLastError(ERS_TERMINAL_NOT_YET_READY)));
+   if (!AccountNumber()) return(logInfo("onTick(2)  waiting for account number", SetLastError(ERS_TERMINAL_NOT_YET_READY)));
 
    // reset buffers before performing a full recalculation
    if (!ValidBars) {
