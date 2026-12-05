@@ -200,7 +200,7 @@ ShowReversals=on* | off | +N | -N
 Reversal.Symbol=dot | thin-ring | ring | thick-ring*
 Reversal.Width=3
 Signal.onReversal=1
-Signal.onReversal.Types=sound* | alert* | mail | telegram*
+Signal.onReversal.Types=sound* | alert* | mail | telegram
 Sound.onChannelWidening=0
 </inputs>
 </expert>
@@ -238,10 +238,6 @@ min=-170
 max=170
 levels_color=12632256
 levels_style=2
-levels_weight=1
-level_0=100
-level_1=0
-level_2=-100
 show_data=1
 </indicator>
 </window>

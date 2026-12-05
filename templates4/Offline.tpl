@@ -1,3 +1,5 @@
+<!-- Offline.tpl -->
+
 <chart>
 offline=1
 
@@ -15,9 +17,9 @@ ohlc=0
 askline=0
 days=0
 descriptions=1
-scroll=0
+scroll=1
 shift=1
-shift_size=50
+shift_size=10
 
 fixed_pos=620
 window_left=0
@@ -61,9 +63,6 @@ name=Custom Indicator
 name=ChartInfos
 flags=347
 window_num=0
-<inputs>
-Offline.Ticker=0
-</inputs>
 </expert>
 show_data=0
 </indicator>

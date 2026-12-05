@@ -17,9 +17,9 @@ ohlc=0
 askline=0
 days=0
 descriptions=1
-scroll=0
+scroll=1
 shift=1
-shift_size=50
+shift_size=10
 
 fixed_pos=620
 window_left=0
@@ -42,6 +42,7 @@ stops_color=17919
 
 <window>
 height=300
+fixed_height=0
 
 <indicator>
 name=main
@@ -110,9 +111,73 @@ UpTrend.Color=65535
 DownTrend.Color=65535
 Background.Color=11119017
 ShowChartLegend=1
+SaveCPU=5
 AutoConfiguration=0
 </inputs>
 </expert>
+show_data=1
+</indicator>
+
+<indicator>
+name=Custom Indicator
+<expert>
+name=MA Channel Bars
+flags=339
+window_num=0
+<inputs>
+MaChannel.Method=SMA | LWMA* | EMA | SMMA | ALMA
+MaChannel.Periods=55
+MaChannel.Width.Pct=120
+Color.AboveChannel=16711680
+Color.InChannel=11119017
+Color.BelowChannel=255
+BarWidth=2
+ChartLegend=LWMA(55) Channel +20% Bars
+AutoConfiguration=0
+</inputs>
+</expert>
+show_data=0
+</indicator>
+
+<indicator>
+name=Custom Indicator
+<expert>
+name=MA Channel
+flags=339
+window_num=0
+<inputs>
+MA1.Method=LWMA
+MA1.Periods=55
+MA1.ChannelWidth.Pct=120
+ShowChartLegend=0
+AutoConfiguration=0
+</inputs>
+</expert>
+show_data=1
+</indicator>
+
+<indicator>
+name=Custom Indicator
+<expert>
+name=Donchian Channel
+flags=339
+window_num=0
+<inputs>
+Periods=50
+ShowChannel=1
+Channel.UpperColor=16711680
+Channel.LowerColor=255
+ShowReversals=on* | off | +N | -N
+Reversal.Symbol=dot | thin-ring | ring | thick-ring*
+Reversal.Width=3
+Signal.onReversal=1
+Signal.onReversal.Types=sound* | alert* | mail | telegram
+Sound.onChannelWidening=0
+</inputs>
+</expert>
+style_0=2
+style_1=2
+style_2=2
 show_data=1
 </indicator>
 </window>
@@ -127,12 +192,17 @@ name=BFX Volume
 flags=339
 window_num=1
 <inputs>
+Signal.Level=20
+Signal.onCross=1
+Signal.onCross.Types=sound* | alert* | mail | telegram
 </inputs>
 </expert>
+color_0=-1
+color_1=-1
 min=-40
 max=40
 levels_color=12632256
-levels_style=0
+levels_style=2
 show_data=1
 </indicator>
 </window>

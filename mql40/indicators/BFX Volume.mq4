@@ -1,12 +1,12 @@
 /**
  * BFX Volume
  *
- * Wrapper for the "BankersFX Core Volume" indicator which displays an oscillator promoted as real "Trading Floor Volume",
- * feeded by institutional data. In fact the indicator is calculated client-side using price only (no external data source).
+ * Wrapper for the "BankersFX Core Volume" indicator which displays an oscillator promoted falsely as "real trading floor
+ * volume". In fact the indicator is calculated client-side using price only.
  *
  * Indicator buffers for iCustom():
  *  • MODE_MAIN:   indicator values
- *  • MODE_SIGNAL: signal direction and periods since last crossing of the opposite signal level
+ *  • MODE_TREND:  direction and periods since the last crossing of the opposite signal level
  *    - direction: positive values represent an indicator value above the negative signal level (+1...+n),
  *                 negative values represent an indicator value below the positive signal level (-1...-n)
  *    - length:    the absolute value is the period in bars since the last crossing of the opposite signal level
@@ -50,22 +50,30 @@ extern string Signal.Sound.Down              = "Signal Down.wav";
 #define MODE_CVI_SIGNAL       2
 
 #define MODE_MAIN             0                                // this indicator's buffer ids
-#define MODE_SIGNAL           1
+#define MODE_TREND            1
 #define MODE_LONG             2
 #define MODE_SHORT            3
 
 #property indicator_separate_window
 #property indicator_buffers   4
 
+#property indicator_color1    CLR_NONE
+#property indicator_color2    CLR_NONE
+#property indicator_color3    CLR_NONE
+#property indicator_color4    CLR_NONE
+
 #property indicator_width1    0
 #property indicator_width2    0
 #property indicator_width3    2
 #property indicator_width4    2
 
-double bufferMain  [];                                         // all values:           invisible, displayed in "Data" window
-double bufferSignal[];                                         // direction and length: invisible
-double bufferLong  [];                                         // long values:          visible
-double bufferShort [];                                         // short values:         visible
+#property indicator_level1  +20
+#property indicator_level2  -20
+
+double bfxMain [];                                             // all values:           invisible, displayed in "Data" window
+double bfxTrend[];                                             // direction and length: invisible
+double bfxLong [];                                             // long segments:        visible
+double bfxShort[];                                             // short segments:       visible
 
 string bfxIndicatorName = "BFX Core Volume v1.20.0";
 string bfxLibraryName   = "BankersFX Lib";
@@ -90,31 +98,25 @@ int onInit() {
    if (AutoConfiguration) sValue = GetConfigString(indicator, "Symbol.Prefix", sValue);
    if (StringLen(sValue) > MAX_SYMBOL_LENGTH-1) return(catch("onInit(1)  invalid input parameter Symbol.Prefix: "+ DoubleQuoteStr(Symbol.Prefix) +" (max "+ (MAX_SYMBOL_LENGTH-1) +" chars)", ERR_INVALID_INPUT_PARAMETER));
    Symbol.Prefix = sValue;
-
    // Symbol.Suffix
    sValue = StrTrim(Symbol.Suffix);
    if (AutoConfiguration) sValue = GetConfigString(indicator, "Symbol.Suffix", sValue);
    if (StringLen(sValue) > MAX_SYMBOL_LENGTH-1) return(catch("onInit(2)  invalid input parameter Symbol.Suffix: "+ DoubleQuoteStr(Symbol.Suffix) +" (max "+ (MAX_SYMBOL_LENGTH-1) +" chars)", ERR_INVALID_INPUT_PARAMETER));
    Symbol.Suffix = sValue;
-
    // LicenseKey
    sValue = StrTrim(LicenseKey);
    if (AutoConfiguration) sValue = GetConfigString(indicator, "LicenseKey", sValue);
    if (StringLen(sValue) != 11) return(catch("onInit(3)  invalid input parameter LicenseKey: "+ DoubleQuoteStr(LicenseKey) +" (must be "+ (MAX_SYMBOL_LENGTH-1) +" chars)", ERR_INVALID_INPUT_PARAMETER));
    LicenseKey = sValue;
-
    // colors: after deserialization the terminal may turn CLR_NONE (0xFFFFFFFF) into Black (0xFF000000)
    if (Histogram.Color.Long  == 0xFF000000) Histogram.Color.Long  = CLR_NONE;
    if (Histogram.Color.Short == 0xFF000000) Histogram.Color.Short = CLR_NONE;
-
    // Histogram.Style.Width
    if (Histogram.Style.Width < 0) return(catch("onInit(4)  invalid input parameter Histogram.Style.Width: "+ Histogram.Style.Width, ERR_INVALID_INPUT_PARAMETER));
    if (Histogram.Style.Width > 5) return(catch("onInit(5)  invalid input parameter Histogram.Style.Width: "+ Histogram.Style.Width, ERR_INVALID_INPUT_PARAMETER));
-
    // MaxBarsBack
    if (MaxBarsBack < -1)          return(catch("onInit(6)  invalid input parameter MaxBarsBack: "+ MaxBarsBack, ERR_INVALID_INPUT_PARAMETER));
    if (MaxBarsBack == -1) MaxBarsBack = INT_MAX;
-
    // Signal.Level
    if (Signal.Level <    0)       return(catch("onInit(7)  invalid input parameter Signal.Level: "+ Signal.Level, ERR_INVALID_INPUT_PARAMETER));
    if (Signal.Level >= 100)       return(catch("onInit(8)  invalid input parameter Signal.Level: "+ Signal.Level, ERR_INVALID_INPUT_PARAMETER));
@@ -128,7 +130,6 @@ int onInit() {
       }
       Signal.onCross = (signal.sound || signal.alert || signal.mail || signal.telegram);
    }
-
    // Signal.Sound.*
    if (AutoConfiguration) Signal.Sound.Up   = GetConfigString(indicator, "Signal.Sound.Up",   Signal.Sound.Up);
    if (AutoConfiguration) Signal.Sound.Down = GetConfigString(indicator, "Signal.Sound.Down", Signal.Sound.Down);
@@ -147,24 +148,25 @@ int onInit() {
  * @return int - error status
  */
 int onTick() {
-   // wait for account number initialization (required for BFX license validation)
-   if (!AccountNumber()) return(logInfo("onInit(1)  waiting for account number initialization", SetLastError(ERS_TERMINAL_NOT_YET_READY)));
+   // wait for the account number (required by BFX license validation)
+   if (!IsConnected())   return(logInfo("onTick(1)  waiting for trade server connection", SetLastError(ERS_TERMINAL_NOT_YET_READY)));
+   if (!AccountNumber()) return(logInfo("onTick(2)  waiting for account number", SetLastError(ERS_TERMINAL_NOT_YET_READY)));
 
    // reset buffers before performing a full recalculation
    if (!ValidBars) {
-      ArrayInitialize(bufferMain,  EMPTY_VALUE);
-      ArrayInitialize(bufferSignal,          0);
-      ArrayInitialize(bufferLong,  EMPTY_VALUE);
-      ArrayInitialize(bufferShort, EMPTY_VALUE);
+      ArrayInitialize(bfxMain,  EMPTY_VALUE);
+      ArrayInitialize(bfxTrend,           0);
+      ArrayInitialize(bfxLong,  EMPTY_VALUE);
+      ArrayInitialize(bfxShort, EMPTY_VALUE);
       SetIndicatorOptions();
    }
 
    // synchronize buffers with a shifted offline chart
    if (ShiftedBars > 0) {
-      ShiftDoubleIndicatorBuffer(bufferMain,   Bars, ShiftedBars, EMPTY_VALUE);
-      ShiftDoubleIndicatorBuffer(bufferSignal, Bars, ShiftedBars,           0);
-      ShiftDoubleIndicatorBuffer(bufferLong,   Bars, ShiftedBars, EMPTY_VALUE);
-      ShiftDoubleIndicatorBuffer(bufferShort,  Bars, ShiftedBars, EMPTY_VALUE);
+      ShiftDoubleIndicatorBuffer(bfxMain,  Bars, ShiftedBars, EMPTY_VALUE);
+      ShiftDoubleIndicatorBuffer(bfxTrend, Bars, ShiftedBars,           0);
+      ShiftDoubleIndicatorBuffer(bfxLong,  Bars, ShiftedBars, EMPTY_VALUE);
+      ShiftDoubleIndicatorBuffer(bfxShort, Bars, ShiftedBars, EMPTY_VALUE);
    }
 
    // calculate start bar
@@ -172,45 +174,80 @@ int onTick() {
    if (startbar < 0 && MaxBarsBack) return(logInfo("onTick(3)  Tick="+ Ticks, ERR_HISTORY_INSUFFICIENT));
 
    // recalculate changed bars
-   double value = 0;
    for (int bar=startbar; bar >= 0; bar--) {
-      bufferLong [bar] = GetBfxValue(MODE_CVI_LONG, bar);  if (last_error != NO_ERROR) return(last_error);
-      bufferShort[bar] = GetBfxValue(MODE_CVI_SHORT, bar); if (last_error != NO_ERROR) return(last_error);
+      bfxLong [bar] = GetBfxValue(MODE_CVI_LONG, bar);  if (last_error != NO_ERROR) return(last_error);
+      bfxShort[bar] = GetBfxValue(MODE_CVI_SHORT, bar); if (last_error != NO_ERROR) return(last_error);
 
-      value = EMPTY_VALUE;
-      if      (bufferLong [bar] != EMPTY_VALUE) value = bufferLong [bar];
-      else if (bufferShort[bar] != EMPTY_VALUE) value = bufferShort[bar];
-      bufferMain[bar] = value;
+      double value = EMPTY_VALUE;
+      if      (bfxLong [bar] != EMPTY_VALUE) value = bfxLong [bar];
+      else if (bfxShort[bar] != EMPTY_VALUE) value = bfxShort[bar];
+      bfxMain[bar] = value;
 
-      // update signal level and duration since last crossing of the opposite level
-      if (bar < Bars-1 && value != EMPTY_VALUE) {
-         // if the last signal was up
-         if (bufferSignal[bar+1] > 0) {
-            if (value > -Signal.Level) bufferSignal[bar] = bufferSignal[bar+1] + 1; // continuation up
-            else                       bufferSignal[bar] = -1;                      // opposite signal (down)
+      if (bar < Bars-1 && bfxMain[bar] != EMPTY_VALUE) {
+         // update trend direction and length
+         int prevTrend = bfxTrend[bar+1];
+
+         if (Signal.Level != 0) {
+            // signal level is non-zero: histogram color flips on touch
+            if (prevTrend > 0) {
+               if (bfxMain[bar] > -Signal.Level) bfxTrend[bar] = prevTrend + 1;  // continue long segment
+               else                              bfxTrend[bar] = -1;             // new short segment
+            }
+            else if (prevTrend < 0) {
+               if (bfxMain[bar] < Signal.Level) bfxTrend[bar] = prevTrend - 1;   // continue short segment
+               else                             bfxTrend[bar] = 1;               // new long segment
+            }
+            else if (bfxMain[bar+1] != EMPTY_VALUE) {
+               if (bfxMain[bar+1] < Signal.Level && bfxMain[bar] >= Signal.Level) {
+                  bfxTrend[bar] = 1;                                             // first long segment
+               }
+               else if (bfxMain[bar+1] > -Signal.Level && bfxMain[bar] <= -Signal.Level) {
+                  bfxTrend[bar] = -1;                                            // first short segment
+               }
+            }
+         }
+         else {
+            // signal level is zero: histogram color flips on cross
+            if (prevTrend > 0) {
+               if (bfxMain[bar] >= 0) bfxTrend[bar] = prevTrend + 1;             // continue long segment
+               else                   bfxTrend[bar] = -1;                        // new short segment
+            }
+            else if (prevTrend < 0) {
+               if (bfxMain[bar] <= 0) bfxTrend[bar] = prevTrend - 1;             // continue short segment
+               else                   bfxTrend[bar] = 1;                         // new log segment
+            }
+            else if (bfxMain[bar+1] != EMPTY_VALUE) {
+               if (bfxMain[bar+1] <= 0 && bfxMain[bar] > 0) {
+                  bfxTrend[bar] = 1;                                             // first long segment
+               }
+               else if (bfxMain[bar+1] >= 0 && bfxMain[bar] < 0) {
+                  bfxTrend[bar] = -1;                                            // first short segment
+               }
+            }
          }
 
-         // if the last signal was down
-         else if (bufferSignal[bar+1] < 0) {
-            if (value < Signal.Level) bufferSignal[bar] = bufferSignal[bar+1] - 1;  // continuation down
-            else                      bufferSignal[bar] = 1;                        // opposite signal (up)
+         // update segment buffers
+         if (bfxTrend[bar] > 0) {
+            bfxLong [bar] = bfxMain[bar];
+            bfxShort[bar] = EMPTY_VALUE;
          }
-
-         // if there was no signal yet
-         else /*(bufferSignal[bar+1] == 0)*/ {
-            if      (value >=  Signal.Level) bufferSignal[bar] =  1;                // first signal up
-            else if (value <= -Signal.Level) bufferSignal[bar] = -1;                // first signal down
-            else                             bufferSignal[bar] =  0;                // still no signal
+         else if (bfxTrend[bar] < 0) {
+            bfxLong [bar] = EMPTY_VALUE;
+            bfxShort[bar] = bfxMain[bar];
+         }
+         else {
+            bfxLong [bar] = EMPTY_VALUE;
+            bfxShort[bar] = EMPTY_VALUE;
          }
       }
    }
 
-   // signal zero line crossings
+   // signal color flips
    if (!__isSuperContext) {
       if (Signal.onCross) /*&&*/ if (IsBarOpen()) {
-         int iSignal = Round(bufferSignal[1]);
-         if      (iSignal ==  1) onLevelCross(MODE_LONG);
-         else if (iSignal == -1) onLevelCross(MODE_SHORT);
+         int trend = Round(bfxTrend[1]);
+         if      (trend ==  1) onLevelCross(MODE_LONG);
+         else if (trend == -1) onLevelCross(MODE_SHORT);
       }
    }
    return(last_error);
@@ -230,7 +267,7 @@ bool onLevelCross(int direction) {
 
    // skip the signal if it was already handled elsewhere
    string sPeriod   = PeriodDescription();
-   string eventName = "rsf::"+ StdSymbol() +","+ sPeriod +"."+ indicatorName +".onCross("+ ifInt(direction==MODE_LONG, Signal.Level, -Signal.Level) +")."+ TimeToStr(Time[0]), propertyName = "";
+   string eventName = "rsf."+ StdSymbol() +","+ sPeriod +"."+ indicatorName +".onCross("+ ifInt(direction==MODE_LONG, Signal.Level, -Signal.Level) +")."+ TimeToStr(Time[0]), propertyName = "";
    string message1  = indicatorName +" crossed level "+ ifInt(direction==MODE_LONG, Signal.Level, -Signal.Level);
    string message2  = Symbol() +","+ sPeriod +": "+ message1;
    string localTime = TimeToStr(TimeLocalEx("onLevelCross(2)"), TIME_MINUTES|TIME_SECONDS);
@@ -390,29 +427,30 @@ double GetBfxValue(int buffer, int bar) {
 bool SetIndicatorOptions(bool redraw = false) {
    redraw = redraw!=0;
 
+   string name = WindowExpertName();
+   string sSignal = ifString(Signal.onCross, "  signal@"+ Signal.Level, "");
+   IndicatorShortName(name + sSignal +"  ");          // subwindow chart legend
+
    IndicatorBuffers(indicator_buffers);
-   SetIndexBuffer(MODE_MAIN,   bufferMain  );            // all values:           invisible, displayed in "Data" window
-   SetIndexBuffer(MODE_SIGNAL, bufferSignal);            // direction and length: invisible
-   SetIndexBuffer(MODE_LONG,   bufferLong  );            // long values:          visible
-   SetIndexBuffer(MODE_SHORT,  bufferShort );            // short values:         visible
+   SetIndexBuffer(MODE_MAIN,  bfxMain);
+   SetIndexBuffer(MODE_TREND, bfxTrend);
+   SetIndexBuffer(MODE_LONG,  bfxLong);
+   SetIndexBuffer(MODE_SHORT, bfxShort);
+   IndicatorDigits(2);
 
    int drawType = ifInt(Histogram.Style.Width, DRAW_HISTOGRAM, DRAW_NONE);
-   SetIndexStyle(MODE_MAIN,   DRAW_NONE, EMPTY, EMPTY,                 CLR_NONE             );
-   SetIndexStyle(MODE_SIGNAL, DRAW_NONE, EMPTY, EMPTY,                 CLR_NONE             );
-   SetIndexStyle(MODE_LONG,   drawType,  EMPTY, Histogram.Style.Width, Histogram.Color.Long );
-   SetIndexStyle(MODE_SHORT,  drawType,  EMPTY, Histogram.Style.Width, Histogram.Color.Short);
+   SetIndexStyle(MODE_MAIN,  DRAW_NONE);
+   SetIndexStyle(MODE_TREND, DRAW_NONE);
+   SetIndexStyle(MODE_LONG,  drawType, EMPTY, Histogram.Style.Width, Histogram.Color.Long);
+   SetIndexStyle(MODE_SHORT, drawType, EMPTY, Histogram.Style.Width, Histogram.Color.Short);
 
-   string name = WindowExpertName();
-   IndicatorShortName(name + ifString(Signal.onCross, "   signal=on", "") +"  ");
-   SetIndexLabel(MODE_MAIN,   name);
-   SetIndexLabel(MODE_SIGNAL, NULL);
-   SetIndexLabel(MODE_LONG,   NULL);
-   SetIndexLabel(MODE_SHORT,  NULL);
+   SetIndexLabel(MODE_MAIN,  name);                   // "Data" window labels
+   SetIndexLabel(MODE_TREND, NULL);
+   SetIndexLabel(MODE_LONG,  NULL);
+   SetIndexLabel(MODE_SHORT, NULL);
 
-   SetLevelValue(0,  Signal.Level);
+   SetLevelValue(0, +Signal.Level);
    SetLevelValue(1, -Signal.Level);
-
-   IndicatorDigits(2);
 
    if (redraw) WindowRedraw();
    return(!catch("SetIndicatorOptions(1)"));
