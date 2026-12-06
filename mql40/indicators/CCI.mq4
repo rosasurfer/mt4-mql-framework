@@ -86,8 +86,7 @@ extern string Signal.Sound.Down              = "Signal Down.wav";
 #property indicator_color4   CLR_NONE
 
 #property indicator_level1   +100
-#property indicator_level2      0
-#property indicator_level3   -100
+#property indicator_level2   -100
 
 #property indicator_maximum  +200
 #property indicator_minimum  -200
@@ -480,8 +479,8 @@ bool SetIndicatorOptions(bool redraw = false) {
 
    string stepSize      = ifString(Periods.Step, ":"+ Periods.Step, "");
    string sAppliedPrice = ifString(appliedPrice==PRICE_TYPICAL, "", ", "+ PriceTypeDescription(appliedPrice));
-   string sSignal       = ifString(Signal.onMomentum, "  signal@"+ Signal.Level, "") +"  ";
-   string name          = "CCI("+ Periods + stepSize + sAppliedPrice +")"+ sSignal;
+   string sSignal       = ifString(Signal.onMomentum, "   signal@"+ Signal.Level, "");
+   string name          = "CCI("+ Periods + stepSize + sAppliedPrice +")"+ sSignal +"  ";
    IndicatorShortName(name);                          // subwindow chart legend
 
    IndicatorBuffers(indicator_buffers);
@@ -506,6 +505,9 @@ bool SetIndicatorOptions(bool redraw = false) {
    int drawType = ifInt(Histogram.Width, DRAW_HISTOGRAM, DRAW_NONE);
    SetIndexStyle(MODE_LONG,  drawType, EMPTY, Histogram.Width, Histogram.Color.Up);
    SetIndexStyle(MODE_SHORT, drawType, EMPTY, Histogram.Width, Histogram.Color.Down);
+
+   SetLevelValue(0, +Signal.Level);
+   SetLevelValue(1, -Signal.Level);
 
    if (redraw) WindowRedraw();
    return(!catch("SetIndicatorOptions(1)"));
