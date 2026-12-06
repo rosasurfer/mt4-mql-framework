@@ -2,7 +2,10 @@
  * BFX Volume
  *
  * Wrapper for the "BankersFX Core Volume" indicator which displays an oscillator promoted falsely as "real trading floor
- * volume". In fact the indicator is calculated client-side using price only.
+ * volume". In fact the indicator is a standard CCI with the CCI level 120 matching the BankersFX level 20.
+ *
+ *  BankersFX-Core-Volume = CCI(14) / 6
+ *
  *
  * Indicator buffers for iCustom():
  *  • MODE_MAIN:   indicator values
@@ -11,6 +14,8 @@
  *                 negative values represent an indicator value below the positive signal level (-1...-n)
  *    - length:    the absolute value is the period in bars since the last crossing of the opposite signal level
  *
+ *
+ * @link  https://web.archive.org/web/20180412123846/https://www.bankersfx.com/
  * @link  https://github.com/rosasurfer/bfx-core-volume
  */
 #include <rsf/stddefines.mqh>
@@ -428,7 +433,7 @@ bool SetIndicatorOptions(bool redraw = false) {
    redraw = redraw!=0;
 
    string name = WindowExpertName();
-   string sSignal = ifString(Signal.onCross, "  signal@"+ Signal.Level, "");
+   string sSignal = ifString(Signal.onCross, "   signal@"+ Signal.Level, "");
    IndicatorShortName(name + sSignal +"  ");          // subwindow chart legend
 
    IndicatorBuffers(indicator_buffers);
