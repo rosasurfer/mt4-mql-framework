@@ -1,5 +1,9 @@
 <!--
-BFX Volume
+EMA(144,36,Median)
+LWMA(55) Channel + Bars
+Donchian Channel(50)
+=======================
+CCI(20)
 -->
 
 <chart>
@@ -41,7 +45,7 @@ askline_color=13158600
 stops_color=17919
 
 <window>
-height=300
+height=440
 fixed_height=0
 
 <indicator>
@@ -74,8 +78,6 @@ name=Custom Indicator
 name=SuperBars
 flags=339
 window_num=0
-<inputs>
-</inputs>
 </expert>
 show_data=0
 </indicator>
@@ -105,14 +107,42 @@ window_num=0
 <inputs>
 MA.Method=SMA | LWMA | EMA* | SMMA | ALMA
 MA.Periods=144
+MA.Periods.Step=0
+MA.AppliedPrice=Open | High | Low | Close | Median | Typical | Weighted*
+Trend.Method=Slope | Channel*
+Draw.Type=Line* | Dot
+Draw.Width=4
+Background.Width=2
+Background.Color=11119017
+UpTrend.Color=16748574
+DownTrend.Color=65535
+ShowChartLegend=0
+SaveCPU=5
+</inputs>
+</expert>
+show_data=1
+</indicator>
+
+<indicator>
+name=Custom Indicator
+<expert>
+name=Moving Average
+flags=339
+window_num=0
+<inputs>
+MA.Method=SMA | LWMA | EMA* | SMMA | ALMA
+MA.Periods=36
+MA.Periods.Step=0
+MA.AppliedPrice=Open | High | Low | Close | Median | Typical | Weighted*
+Trend.Method=Slope | Channel*
 Draw.Type=Line* | Dot
 Draw.Width=3
-UpTrend.Color=65535
-DownTrend.Color=65535
+Background.Width=2
 Background.Color=11119017
-ShowChartLegend=1
+UpTrend.Color=16748574
+DownTrend.Color=65535
+ShowChartLegend=0
 SaveCPU=5
-AutoConfiguration=0
 </inputs>
 </expert>
 show_data=1
@@ -132,7 +162,7 @@ Color.AboveChannel=16711680
 Color.InChannel=11119017
 Color.BelowChannel=255
 BarWidth=2
-ChartLegend=LWMA(55) Channel +20% Bars
+ChartLegend=LWMA Channel +20% Bars
 AutoConfiguration=0
 </inputs>
 </expert>
@@ -149,8 +179,7 @@ window_num=0
 MA1.Method=LWMA
 MA1.Periods=55
 MA1.ChannelWidth.Pct=120
-ShowChartLegend=0
-AutoConfiguration=0
+ShowChartLegend=1
 </inputs>
 </expert>
 show_data=1
@@ -183,24 +212,30 @@ show_data=1
 </window>
 
 <window>
-height=50
+height=60
 fixed_height=0
 <indicator>
 name=Custom Indicator
 <expert>
-name=BFX Volume
+name=CCI
 flags=339
-window_num=1
+window_num=2
 <inputs>
-Signal.Level=20
-Signal.onCross=1
-Signal.onCross.Types=sound* | alert* | mail | telegram
+Periods=20
+AppliedPrice=Open | High | Low | Close | Median | Typical* | Weighted
+Signal.Level=170
+Signal.onMomentum=1
+Signal.onMomentum.Types=sound* | alert* | mail | telegram
 </inputs>
 </expert>
-color_0=-1
-color_1=-1
-min=-40
-max=40
+draw_2=2
+color_2=3329330
+weight_2=2
+draw_3=2
+color_3=255
+weight_3=2
+min=-170
+max=170
 levels_color=12632256
 levels_style=2
 show_data=1
