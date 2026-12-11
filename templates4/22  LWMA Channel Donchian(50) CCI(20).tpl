@@ -3,7 +3,7 @@ EMA(144,36,Median)
 LWMA(55) Channel + Bars
 Donchian Channel(50)
 =======================
-CCI(20)
+CCI(20) signal@150
 -->
 
 <chart>
@@ -162,8 +162,7 @@ Color.AboveChannel=16711680
 Color.InChannel=11119017
 Color.BelowChannel=255
 BarWidth=2
-ChartLegend=LWMA Channel +20% Bars
-AutoConfiguration=0
+ChartLegend=LWMA(55) Channel +20% Bars
 </inputs>
 </expert>
 show_data=0
@@ -179,7 +178,7 @@ window_num=0
 MA1.Method=LWMA
 MA1.Periods=55
 MA1.ChannelWidth.Pct=120
-ShowChartLegend=1
+ShowChartLegend=0
 </inputs>
 </expert>
 show_data=1
@@ -212,7 +211,7 @@ show_data=1
 </window>
 
 <window>
-height=60
+height=50
 fixed_height=0
 <indicator>
 name=Custom Indicator
@@ -223,19 +222,24 @@ window_num=2
 <inputs>
 Periods=20
 AppliedPrice=Open | High | Low | Close | Median | Typical* | Weighted
-Signal.Level=170
+Histogram.Color.Up=16711680
+Histogram.Color.Down=255
+Histogram.Width=2
+Signal.Level=150
 Signal.onMomentum=1
 Signal.onMomentum.Types=sound* | alert* | mail | telegram
 </inputs>
 </expert>
+color_0=-1
+color_1=-1
 draw_2=2
-color_2=3329330
+color_2=16711680
 weight_2=2
 draw_3=2
 color_3=255
 weight_3=2
-min=-170
-max=170
+min=-200
+max=200
 levels_color=12632256
 levels_style=2
 show_data=1

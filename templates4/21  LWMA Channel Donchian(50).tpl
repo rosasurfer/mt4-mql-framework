@@ -1,7 +1,7 @@
 <!--
 EMA(144,36,Median)
-Donchian Channel(50) 
 LWMA(55) Channel + Bars
+Donchian Channel(50) 
 -->
 
 <chart>
@@ -161,8 +161,7 @@ Color.AboveChannel=16711680
 Color.InChannel=11119017
 Color.BelowChannel=255
 BarWidth=2
-ChartLegend=LWMA Channel +20% Bars
-AutoConfiguration=0
+ChartLegend=LWMA(55) Channel +20% Bars
 </inputs>
 </expert>
 show_data=0
@@ -199,7 +198,7 @@ ShowReversals=on* | off | +N | -N
 Reversal.Symbol=dot | thin-ring | ring | thick-ring*
 Reversal.Width=3
 Signal.onReversal=1
-Signal.onReversal.Types=sound* | alert* | mail | telegram
+Signal.onReversal.Types=sound* | alert | mail | telegram
 Sound.onChannelWidening=0
 </inputs>
 </expert>
