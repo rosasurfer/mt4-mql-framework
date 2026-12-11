@@ -1,7 +1,7 @@
 <!--
 EMA(144,36,Median)
-Donchian Channel(50)
 LWMA(55) Channel + Bars
+Donchian Channel(50)
 =======================
 CCI(20)
 -->
@@ -45,7 +45,7 @@ askline_color=13158600
 stops_color=17919
 
 <window>
-height=4400
+height=440
 fixed_height=0
 
 <indicator>
@@ -212,7 +212,7 @@ show_data=1
 </window>
 
 <window>
-height=600
+height=60
 fixed_height=0
 <indicator>
 name=Custom Indicator
@@ -222,7 +222,7 @@ flags=339
 window_num=2
 <inputs>
 Periods=20
-AppliedPrice=Open | High | Low | Close | Median | Typical | Weighted*
+AppliedPrice=Open | High | Low | Close | Median | Typical* | Weighted
 Signal.Level=170
 Signal.onMomentum=1
 Signal.onMomentum.Types=sound* | alert* | mail | telegram
