@@ -1,6 +1,6 @@
 <!--
-EMA(144,36,Median)
 LWMA(55) Channel + Bars
+EMA(144,36,Median)
 Donchian Channel(50) 
 -->
 
@@ -99,6 +99,26 @@ show_data=0
 <indicator>
 name=Custom Indicator
 <expert>
+name=MA Channel Bars
+flags=339
+window_num=0
+<inputs>
+MaChannel.Method=SMA | LWMA* | EMA | SMMA | ALMA
+MaChannel.Periods=55
+MaChannel.Width.Pct=120
+Color.AboveChannel=16711680
+Color.InChannel=11119017
+Color.BelowChannel=255
+BarWidth=2
+ChartLegend=LWMA(55) Channel +20% Bars
+</inputs>
+</expert>
+show_data=0
+</indicator>
+
+<indicator>
+name=Custom Indicator
+<expert>
 name=Moving Average
 flags=339
 window_num=0
@@ -145,26 +165,6 @@ AutoConfiguration=0
 </inputs>
 </expert>
 show_data=1
-</indicator>
-
-<indicator>
-name=Custom Indicator
-<expert>
-name=MA Channel Bars
-flags=339
-window_num=0
-<inputs>
-MaChannel.Method=SMA | LWMA* | EMA | SMMA | ALMA
-MaChannel.Periods=55
-MaChannel.Width.Pct=120
-Color.AboveChannel=16711680
-Color.InChannel=11119017
-Color.BelowChannel=255
-BarWidth=2
-ChartLegend=LWMA(55) Channel +20% Bars
-</inputs>
-</expert>
-show_data=0
 </indicator>
 
 <indicator>
