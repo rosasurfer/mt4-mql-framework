@@ -161,7 +161,6 @@ UpTrend.Color=16748574
 DownTrend.Color=65535
 ShowChartLegend=0
 SaveCPU=5
-AutoConfiguration=0
 </inputs>
 </expert>
 show_data=1

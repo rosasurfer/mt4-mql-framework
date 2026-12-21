@@ -106,7 +106,6 @@ UpTrend.Color=65535
 DownTrend.Color=65535
 Background.Color=11119017
 ShowChartLegend=1
-AutoConfiguration=0
 </inputs>
 </expert>
 show_data=1
@@ -128,7 +127,6 @@ FastMA.Periods=9
 SlowMA.Method=SMA | LWMA | EMA* | SMMA| ALMA
 SlowMA.Periods=36
 VScale.Unit=price* | bps-price | bps-adr
-AutoConfiguration=0
 </inputs>
 </expert>
 show_data=1
