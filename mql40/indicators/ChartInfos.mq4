@@ -32,6 +32,7 @@ int __DeinitFlags[];
 ////////////////////////////////////////////////////// Configuration ////////////////////////////////////////////////////////
 
 extern bool ShowPrice             = true;          // whether to display the current price
+extern bool ShowSpread            = true;          // whether to display the current spread
 extern bool ShowRiskParameters    = true;          // whether to display the unit size parameters
 extern bool ShowUnitSize          = true;          // whether to display the current unit size
 extern bool ShowStopoutLevel      = true;          // whether to display the account's current stopout level
@@ -1221,6 +1222,8 @@ bool UpdatePrice() {
  * @return bool - success status
  */
 bool UpdateSpread() {
+   if (!ShowSpread) return(true);
+
    string sSpread = " ";
    color spreadColor = SlateGray;
                                                             // don't use MarketInfo(MODE_SPREAD) as in tester it's invalid
@@ -5572,6 +5575,7 @@ string ConfigTermTypeToStr(int type) {
 string InputsToStr() {
    return(StringConcatenate(
       "ShowPrice=",             BoolToStr(ShowPrice),             ";", NL,
+      "ShowSpread=",            BoolToStr(ShowSpread),            ";", NL,
       "ShowRiskParameters=",    BoolToStr(ShowRiskParameters),    ";", NL,
       "ShowUnitSize=",          BoolToStr(ShowUnitSize),          ";", NL,
       "ShowStopoutLevel=",      BoolToStr(ShowStopoutLevel),      ";", NL,
