@@ -442,12 +442,11 @@ bool SetIndicatorOptions(bool redraw = false) {
    SetIndexStyle(MODE_LOWER_SECTION, drawType,  EMPTY, Histogram.Style.Width, Histogram.Color.Lower);
    SetIndexStyle(MODE_TREND,         DRAW_NONE, EMPTY, EMPTY,                 CLR_NONE             );
 
-   string dataName="", sAppliedPrice="";
-   if (fastMA.appliedPrice!=slowMA.appliedPrice || fastMA.appliedPrice!=PRICE_CLOSE) sAppliedPrice = ","+ PriceTypeDescription(fastMA.appliedPrice);
+   string sAppliedPrice = ifString(fastMA.appliedPrice==PRICE_CLOSE, "", ","+ PriceTypeDescription(fastMA.appliedPrice));
    string fastMA.name = FastMA.Method +"("+ fastMA.periods + sAppliedPrice +")";
-   sAppliedPrice = "";
-   if (fastMA.appliedPrice!=slowMA.appliedPrice || slowMA.appliedPrice!=PRICE_CLOSE) sAppliedPrice = ","+ PriceTypeDescription(slowMA.appliedPrice);
-   string slowMA.name = SlowMA.Method +"("+ slowMA.periods + sAppliedPrice +")";
+
+   sAppliedPrice = ifString(slowMA.appliedPrice==PRICE_CLOSE, "", ","+ PriceTypeDescription(slowMA.appliedPrice));
+   string slowMA.name = SlowMA.Method +"("+ slowMA.periods + sAppliedPrice +")", dataName="";
 
    if (FastMA.Method==SlowMA.Method && fastMA.appliedPrice==slowMA.appliedPrice) indicatorName = "MACD "+ FastMA.Method +"("+ fastMA.periods +","+ slowMA.periods + sAppliedPrice +")";
    else                                                                          indicatorName = "MACD "+ fastMA.name +", "+ slowMA.name;
