@@ -1,7 +1,7 @@
 <!--
 LWMA(55) Channel + Bars
 LWMA(55)
-SMA(96)
+SMA(100),S5 = SMA(8),M1 
 Donchian Channel(50) 
 -->
 
