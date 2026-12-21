@@ -125,7 +125,7 @@ flags=339
 window_num=0
 <inputs>
 MA.Method=SMA* | LWMA | EMA | SMMA | ALMA
-MA.Periods=96
+MA.Periods=100
 MA.Periods.Step=0
 MA.AppliedPrice=Open | High | Low | Close* | Median | Typical | Weighted
 Trend.Method=Slope* | Channel
@@ -136,7 +136,7 @@ Background.Color=11119017
 UpTrend.Color=16776960
 DownTrend.Color=16776960
 ShowChartLegend=1
-SaveCPU=0
+SaveCPU=5
 </inputs>
 </expert>
 show_data=1
@@ -196,7 +196,7 @@ Channel.UpperColor=16711680
 Channel.LowerColor=255
 ShowReversals=on* | off | +N | -N
 Reversal.Symbol=dot | thin-ring | ring | thick-ring*
-Reversal.Width=3
+Reversal.Width=2
 Signal.onReversal=1
 Signal.onReversal.Types=sound* | alert | mail | telegram
 Sound.onChannelWidening=0
